@@ -1,7 +1,7 @@
 # To do list
 
-- Hacer tests
 - Completar tareas de comentarios TODO (consultar sonar)
 - Verificar funcionamiento de websocket (debe hacerse desde frontend)
 - Cambiar las illegal strings de Comment y ChatMessage para permitir signos de puntuacion ¡!¿?,.()-_
+- Reviews 'Score % 0,5 = 0' (que el resto al dividir por 0,5 sea cero para comprobar que las reviews son 1 - 1,5 - 2 - 2,5... Y no valores decimales entre medio)
 - Habilitar CORS
