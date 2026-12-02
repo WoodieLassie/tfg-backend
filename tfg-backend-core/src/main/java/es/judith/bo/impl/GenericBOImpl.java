@@ -180,6 +180,9 @@ public class GenericBOImpl<T extends GenericEntity, I extends Serializable, R ex
     if (string == null) {
       return false;
     }
+    if (string.isEmpty()) {
+      return true;
+    }
     Pattern regex = Pattern.compile("[^A-Za-z0-9 ñÑ-]");
     Matcher matcher = regex.matcher(string);
     if (matcher.find()) {

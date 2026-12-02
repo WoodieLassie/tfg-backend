@@ -76,6 +76,9 @@ public class UserBOImpl extends GenericBOImpl<User, Long, UserRepository> implem
   }
 
   public boolean checkForIllegalStrings(String string, String fieldType) {
+    if (string.isEmpty()) {
+      return true;
+    }
     Pattern regex = null;
     if (Objects.equals(fieldType, "email")) {
       regex = Pattern.compile("[^A-Za-z0-9@.]");
