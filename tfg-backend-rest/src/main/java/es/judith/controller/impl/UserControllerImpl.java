@@ -198,7 +198,6 @@ public class UserControllerImpl implements UserController {
           responseCode = "404",
           description = "Not Found",
           content = {@Content(schema = @Schema(hidden = true))})
-  @SecurityRequirement(name = "Authorization")
   @GetMapping("/profile/{userId}")
   public ResponseEntity<UserProfileDTO> getUser(@PathVariable Long userId) {
     UserProfileDTO userDTO = new UserProfileDTO();
@@ -228,7 +227,6 @@ public class UserControllerImpl implements UserController {
           responseCode = "404",
           description = "Not found",
           content = @Content(schema = @Schema(hidden = true)))
-  @SecurityRequirement(name = "Authorization")
   @GetMapping(value = "/image/{userId}", produces = MediaType.IMAGE_PNG_VALUE)
   public ResponseEntity<byte[]> findImageById(@PathVariable Long userId) {
     LOG.debug("UserControllerImpl: Fetching image results with user id {}", userId);

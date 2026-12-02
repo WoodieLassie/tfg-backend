@@ -43,10 +43,10 @@ public class SecurityConfig {
                 .requestMatchers("error").permitAll()
                 .requestMatchers("/api/users/login", "/api/users/register").permitAll()
                 .requestMatchers(
-                        "/swagger-ui/**", "/webjars/**", "/v3/api-docs/**", "/api/users/login/**", "/api/users/register/**")
+                        "/swagger-ui/**", "/webjars/**", "/v3/api-docs/**", "/api/users/login/**", "/api/users/register/**", "/api/users/image/**", "/api/users/profile/**")
                 .permitAll()
                 .requestMatchers(HttpMethod.GET,
-                        "/api/users/search/**", "/api/users/profile/**", "/api/users/image/**", "/api/users/**","/api/recommendations/**", "/api/friends/**", "/api/messages/**", "/api/chats/**", "/api/favourites/**", "/api/reviews/user/**")
+                        "/api/users/search/**", "/api/users/**","/api/recommendations/**", "/api/friends/**", "/api/messages/**", "/api/chats/**", "/api/favourites/**", "/api/reviews/user/**")
                 .hasAnyAuthority("ADMIN", "USER")
                 .requestMatchers(HttpMethod.GET, "/**")
                 .permitAll()
