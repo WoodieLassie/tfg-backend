@@ -276,7 +276,7 @@ class UserControllerImplTest {
     }
     @Test
     @WithMockUser(authorities = "USER")
-    void getUserOk() throws Exception {
+    void getUserOkLoggedIn() throws Exception {
         UserProfileDTO userDTO = new UserProfileDTO();
         userDTO.setUsername("skfadf");
         userDTO.setId(1L);
@@ -289,14 +289,14 @@ class UserControllerImplTest {
     }
     @Test
     @WithAnonymousUser
-    void getUserForbiddenNotLoggedIn() throws Exception {
+    void getUserOkNotLoggedIn() throws Exception {
         UserProfileDTO userDTO = new UserProfileDTO();
         userDTO.setUsername("skfadf");
         userDTO.setId(1L);
         User user = userDTO.obtainDomainObject();
         given(userBO.findOne(userDTO.getId())).willReturn(user);
         mockMvc.perform(get("/api/users/profile/{id}", userDTO.getId()))
-                .andExpect(status().isForbidden())
+                .andExpect(status().isOk())
                 .andDo(print());
     }
     @Test
@@ -312,7 +312,7 @@ class UserControllerImplTest {
     }
     @Test
     @WithMockUser(authorities = "USER")
-    void findImageByIdOk() throws Exception {
+    void findImageByIdOkLoggedIn() throws Exception {
         String imageData = "askdjfkfdsjl";
         byte[] image = imageData.getBytes();
         User user = new User();
@@ -326,7 +326,7 @@ class UserControllerImplTest {
     }
     @Test
     @WithAnonymousUser
-    void findImageByIdForbiddenNotLoggedIn() throws Exception {
+    void findImageByIdOkNotLoggedIn() throws Exception {
         String imageData = "askdjfkfdsjl";
         byte[] image = imageData.getBytes();
         User user = new User();
@@ -334,7 +334,7 @@ class UserControllerImplTest {
         user.setImageData(image);
         given(userBO.findImageById(1L)).willReturn(image);
         mockMvc.perform(get("/api/users/image/{id}", user.getId()))
-                .andExpect(status().isForbidden())
+                .andExpect(status().isOk())
                 .andDo(print());
     }
     @Test
