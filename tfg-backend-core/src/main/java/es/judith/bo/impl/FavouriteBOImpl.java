@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.Serial;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -28,5 +29,10 @@ public class FavouriteBOImpl extends GenericBOImpl<Favourite, Long,FavouriteRepo
   public List<Favourite> findAllByUser(Long userId) {
     LOG.debug("FavouriteBOImpl: findAllByUser");
     return repository.findAllByUser(userId);
+  }
+  public Favourite findByUserIdAndShowId(Long userId, Long showId) {
+    LOG.debug("FavouriteBOImpl: findByUserIdAndShowId");
+    Optional<Favourite> optionalFavourite = repository.findByUserIdAndFavouriteId(userId, showId);
+    return optionalFavourite.orElse(null);
   }
 }

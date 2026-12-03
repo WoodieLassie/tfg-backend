@@ -67,6 +67,10 @@ public class FavouriteControllerImpl implements FavouriteController {
           responseCode = "404",
           description = "Not Found",
           content = {@Content(schema = @Schema(hidden = true))})
+  @ApiResponse(
+          responseCode = "403",
+          description = "Forbidden",
+          content = {@Content(schema = @Schema(hidden = true))})
   @SecurityRequirement(name = "Authorization")
   @GetMapping("/{userId}")
   public ResponseEntity<Page<FavouriteDTO>> findAllByUser(
@@ -95,6 +99,44 @@ public class FavouriteControllerImpl implements FavouriteController {
     int end = Math.min((start + pageable.getPageSize()), convertedFavouriteList.size());
     Page<FavouriteDTO> pagedConvertedFavouriteList = new PageImpl<>(convertedFavouriteList.subList(start, end), pageable, convertedFavouriteList.size());
     return ResponseEntity.ok(pagedConvertedFavouriteList);
+  }
+
+  @Override
+  @Operation(method = "GET", summary = "Get a favourited show by user identification and show identification")
+  @ApiResponse(
+          responseCode = "200",
+          description = "OK",
+          content = {
+                  @Content(
+                          mediaType = "application/json",
+                          schema = @Schema(implementation = FavouriteDTO.class)),
+          })
+  @ApiResponse(
+          responseCode = "404",
+          description = "Not Found",
+          content = {@Content(schema = @Schema(hidden = true))})
+  @ApiResponse(
+          responseCode = "403",
+          description = "Forbidden",
+          content = {@Content(schema = @Schema(hidden = true))})
+  @SecurityRequirement(name = "Authorization")
+  @GetMapping("/{userId}/{showId}")
+  public ResponseEntity<FavouriteDTO> findByUserIdAndShowId(
+          @PathVariable Long userId,
+          @PathVariable Long showId
+  ) {
+    User currentUser = authBO.getCurrentUser();
+    if (!Objects.equals(currentUser.getId(), userId)) {
+      throw new ForbiddenException("Operation not allowed");
+    }
+    LOG.debug("Fetching results with user id {} and show id {}", userId, showId);
+    Favourite favourite = bo.findByUserIdAndShowId(userId, showId);
+    if (favourite == null) {
+      throw new NotFoundException("Favourite with show id " + showId + " and userId " + userId + " not found");
+    }
+    FavouriteDTO favouriteDTO = new FavouriteDTO();
+    favouriteDTO.loadFromDomain(favourite);
+    return ResponseEntity.ok(favouriteDTO);
   }
 
   @Override

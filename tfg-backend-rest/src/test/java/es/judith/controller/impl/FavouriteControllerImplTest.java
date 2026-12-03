@@ -177,6 +177,80 @@ public class FavouriteControllerImplTest {
     }
     @Test
     @WithMockUser(authorities = "USER")
+    void findByUserIdAndShowIdOk() throws Exception {
+        User user = new User();
+        user.setId(1L);
+        Show show = new Show();
+        show.setId(1L);
+        Favourite favourite = new Favourite();
+        favourite.setShow(show);
+        favourite.setUser(user);
+        FavouriteDTO favouriteDTO = new FavouriteDTO();
+        favouriteDTO.loadFromDomain(favourite);
+        given(authBO.getCurrentUser()).willReturn(user);
+        given(favouriteBO.findByUserIdAndShowId(user.getId(), show.getId())).willReturn(favourite);
+        mockMvc.perform(get("/api/favourites/{userId}/{showId}", user.getId(), show.getId()))
+                .andExpect(status().isOk())
+                .andDo(print());
+    }
+    @Test
+    @WithAnonymousUser
+    void findByUserIdAndShowIdForbiddenNotLoggedIn() throws Exception {
+        User user = new User();
+        user.setId(1L);
+        Show show = new Show();
+        show.setId(1L);
+        Favourite favourite = new Favourite();
+        favourite.setShow(show);
+        favourite.setUser(user);
+        FavouriteDTO favouriteDTO = new FavouriteDTO();
+        favouriteDTO.loadFromDomain(favourite);
+        given(authBO.getCurrentUser()).willReturn(user);
+        given(favouriteBO.findByUserIdAndShowId(user.getId(), show.getId())).willReturn(favourite);
+        mockMvc.perform(get("/api/favourites/{userId}/{showId}", user.getId(), show.getId()))
+                .andExpect(status().isForbidden())
+                .andDo(print());
+    }
+    @Test
+    @WithMockUser(authorities = "USER")
+    void findByUserIdAndShowIdForbiddenNotCurrentUser() throws Exception {
+        User user = new User();
+        user.setId(1L);
+        User user2 = new User();
+        user2.setId(2L);
+        Show show = new Show();
+        show.setId(1L);
+        Favourite favourite = new Favourite();
+        favourite.setShow(show);
+        favourite.setUser(user);
+        FavouriteDTO favouriteDTO = new FavouriteDTO();
+        favouriteDTO.loadFromDomain(favourite);
+        given(authBO.getCurrentUser()).willReturn(user2);
+        given(favouriteBO.findByUserIdAndShowId(user.getId(), show.getId())).willReturn(favourite);
+        mockMvc.perform(get("/api/favourites/{userId}/{showId}", user.getId(), show.getId()))
+                .andExpect(status().isForbidden())
+                .andDo(print());
+    }
+    @Test
+    @WithMockUser(authorities = "USER")
+    void findByUserIdAndShowIdNotFound() throws Exception {
+        User user = new User();
+        user.setId(1L);
+        Show show = new Show();
+        show.setId(1L);
+        Favourite favourite = new Favourite();
+        favourite.setShow(show);
+        favourite.setUser(user);
+        FavouriteDTO favouriteDTO = new FavouriteDTO();
+        favouriteDTO.loadFromDomain(favourite);
+        given(authBO.getCurrentUser()).willReturn(user);
+        given(favouriteBO.findByUserIdAndShowId(user.getId(), show.getId())).willReturn(null);
+        mockMvc.perform(get("/api/favourites/{userId}/{showId}", user.getId(), show.getId()))
+                .andExpect(status().isNotFound())
+                .andDo(print());
+    }
+    @Test
+    @WithMockUser(authorities = "USER")
     void addOk() throws Exception {
         Show show = new Show();
         show.setId(1L);
