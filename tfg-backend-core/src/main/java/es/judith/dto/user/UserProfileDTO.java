@@ -24,6 +24,8 @@ public class UserProfileDTO extends GenericDTO<User> {
 
     @NotNull private String username;
 
+    private String biography;
+
     @JsonIgnore
     private byte[] imageData;
 

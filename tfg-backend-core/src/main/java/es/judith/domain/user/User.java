@@ -47,6 +47,9 @@ public class User extends GenericEntity {
   @Enumerated(EnumType.STRING)
   private Role role;
 
+  @Column(name = "biography")
+  private String biography;
+
   @Lob
   @Column(name = "image_data", length = 65535)
   @Size(max = 65535)

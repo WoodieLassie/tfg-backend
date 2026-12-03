@@ -26,6 +26,8 @@ public class UserInputDTO extends GenericDTO<User> {
 
   @NotNull private String password;
 
+  private String biography;
+
   @Schema(hidden = true)
   @Enumerated(EnumType.STRING)
   @NotNull

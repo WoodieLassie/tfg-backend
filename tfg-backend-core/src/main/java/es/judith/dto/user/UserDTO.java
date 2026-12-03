@@ -34,6 +34,8 @@ public class UserDTO extends GenericDTO<User> {
 
   @JsonIgnore private String password;
 
+  private String biography;
+
   @JsonIgnore private byte[] imageData;
 
   @JsonInclude(value = JsonInclude.Include.NON_NULL)

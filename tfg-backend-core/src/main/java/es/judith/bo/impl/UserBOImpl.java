@@ -87,7 +87,10 @@ public class UserBOImpl extends GenericBOImpl<User, Long, UserRepository> implem
       regex = Pattern.compile("[^A-Za-z0-9]");
     }
     if (Objects.equals(fieldType, "password")) {
-      regex = Pattern.compile("[^A-Za-z0-9@_!#%&*¿?.]");
+      regex = Pattern.compile("[^A-Za-z0-9@_¡!#%&*¿?.,()-]");
+    }
+    if (Objects.equals(fieldType, "biography")) {
+      regex = Pattern.compile("[^A-Za-z0-9@_¡!#%&*¿?., ()-]");
     }
     if (regex == null) {
       throw new BadInputException(

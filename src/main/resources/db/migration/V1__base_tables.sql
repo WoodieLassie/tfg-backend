@@ -20,6 +20,7 @@ CREATE TABLE users (
   username VARCHAR(20) NOT NULL,
   password VARCHAR(100) NOT NULL,
   role VARCHAR(100) NOT NULL,
+  biography VARCHAR(255),
   CONSTRAINT users_unq_01 UNIQUE (email),
   CONSTRAINT users_unq_02 UNIQUE (username)
 );

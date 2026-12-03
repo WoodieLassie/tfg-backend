@@ -106,6 +106,9 @@ public class UserControllerImpl implements UserController {
     if (userBO.checkForIllegalStrings(userDTO.getPassword(), "password")) {
       throw new BadInputException("Password contains illegal characters, exceeds 100 character length, or length is lower than 8");
     }
+    if (userBO.checkForIllegalStrings(userDTO.getBiography(), "biography")) {
+      throw new BadInputException("Biography contains illegal characters or exceeds 255 character length");
+    }
     User dbUser = userBO.findByEmail(userDTO.getEmail());
     if (dbUser != null) {
       throw new AlreadyExistsException(
@@ -273,7 +276,7 @@ public class UserControllerImpl implements UserController {
       }
       currentUser.setEmail(userDTO.getEmail());
     }
-    if (userDTO.getPassword() != null) {
+    if (userDTO.getPassword() != null && (userBO.checkForIllegalStrings(userDTO.getPassword(), "password"))) {
       if (userBO.checkForIllegalStrings(userDTO.getPassword(), "password")) {
         throw new BadInputException("Password contains illegal characters, exceeds 100 character length, or length is lower than 8");
       }
@@ -289,6 +292,9 @@ public class UserControllerImpl implements UserController {
         );
       }
       currentUser.setUsername(userDTO.getUsername());
+    }
+    if (userDTO.getBiography() != null && (userBO.checkForIllegalStrings(userDTO.getBiography(), "biography"))) {
+        throw new BadInputException("Biography contains illegal characters or exceeds 255 character length");
     }
     LOG.debug("UserControllerImpl: Modifying user data with user id {}", currentUser.getId());
     userBO.save(currentUser);
