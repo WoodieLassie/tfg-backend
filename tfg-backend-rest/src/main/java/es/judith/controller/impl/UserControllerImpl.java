@@ -106,9 +106,6 @@ public class UserControllerImpl implements UserController {
     if (userBO.checkForIllegalStrings(userDTO.getPassword(), "password")) {
       throw new BadInputException("Password contains illegal characters, exceeds 100 character length, or length is lower than 8");
     }
-    if (userBO.checkForIllegalStrings(userDTO.getBiography(), "biography")) {
-      throw new BadInputException("Biography contains illegal characters or exceeds 255 character length");
-    }
     User dbUser = userBO.findByEmail(userDTO.getEmail());
     if (dbUser != null) {
       throw new AlreadyExistsException(
@@ -121,6 +118,7 @@ public class UserControllerImpl implements UserController {
     }
     userDTO.setPassword(authBO.encryptPassword(userDTO.getPassword()));
     userDTO.setRole(Role.USER);
+    userDTO.setBiography("");
     LOG.debug("UserControllerImpl: Registering new user");
     User newUser = userDTO.obtainDomainObject();
     userBO.save(newUser);

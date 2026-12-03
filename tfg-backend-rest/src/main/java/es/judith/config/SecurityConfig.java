@@ -42,9 +42,9 @@ public class SecurityConfig {
             authz
                 .requestMatchers("error").permitAll()
                 .requestMatchers("/api/users/login", "/api/users/register").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/users/image/**", "/api/users/profile/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/users/image/**").permitAll()
                 .requestMatchers(
-                        "/swagger-ui/**", "/webjars/**", "/v3/api-docs/**", "/api/users/login/**", "/api/users/register/**")
+                        "/swagger-ui/**", "/webjars/**", "/v3/api-docs/**", "/api/users/login/**", "/api/users/register/**", "/api/users/profile/**")
                 .permitAll()
                 .requestMatchers(HttpMethod.GET,
                         "/api/users/search/**", "/api/users/**","/api/recommendations/**", "/api/friends/**", "/api/messages/**", "/api/chats/**", "/api/favourites/**", "/api/reviews/user/**")
