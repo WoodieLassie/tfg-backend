@@ -17,4 +17,5 @@ public class CommentDTO extends GenericDTO<Comment> {
 
   @NotNull private String text;
   @NotNull private String username;
+  @NotNull private Long userId;
 }

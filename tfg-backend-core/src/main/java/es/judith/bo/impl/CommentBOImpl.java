@@ -36,6 +36,7 @@ public class CommentBOImpl extends GenericBOImpl<Comment, Long, CommentRepositor
       convertedComment.setId((Long) comment[0]);
       convertedComment.setText((String) comment[1]);
       convertedComment.setUsername((String) comment[4]);
+      convertedComment.setUserId((Long) comment[5]);
       convertedCommentList.add(convertedComment);
     }
     return convertedCommentList;
