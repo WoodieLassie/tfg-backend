@@ -143,6 +143,49 @@ public class FriendControllerImplTest {
     }
     @Test
     @WithMockUser(authorities = "USER")
+    void checkStatusOk() throws Exception {
+        User user = new User();
+        user.setId(1L);
+        User user2 = new User();
+        user2.setId(2L);
+        given(authBO.getCurrentUser()).willReturn(user);
+        given(userBO.exists(user2.getId())).willReturn(true);
+        given(friendBO.checkIfFriend(user.getId(), user2.getId())).willReturn(true);
+        mockMvc.perform(get("/api/friends/status/{otherUserId}", user2.getId()))
+                .andExpect(status().isOk())
+                .andDo(print());
+    }
+    @Test
+    @WithAnonymousUser
+    void checkStatusForbiddenNotLoggedIn() throws Exception {
+        User user = new User();
+        user.setId(1L);
+        User user2 = new User();
+        user2.setId(2L);
+        given(authBO.getCurrentUser()).willReturn(user);
+        given(userBO.exists(user2.getId())).willReturn(true);
+        given(friendBO.checkIfFriend(user.getId(), user2.getId())).willReturn(true);
+        mockMvc.perform(get("/api/friends/status/{otherUserId}", user2.getId()))
+                .andExpect(status().isForbidden())
+                .andDo(print());
+    }
+    @Test
+    @WithMockUser(authorities = "USER")
+    void checkStatusNotFound() throws Exception {
+        User user = new User();
+        user.setId(1L);
+        User user2 = new User();
+        user2.setId(2L);
+        given(authBO.getCurrentUser()).willReturn(user);
+        given(userBO.exists(user2.getId())).willReturn(false);
+        given(friendBO.checkIfFriend(user.getId(), user2.getId())).willReturn(true);
+        mockMvc.perform(get("/api/friends/status/{otherUserId}", user2.getId()))
+                .andExpect(status().isNotFound())
+                .andDo(print());
+    }
+
+    @Test
+    @WithMockUser(authorities = "USER")
     void sendRequestOk() throws Exception {
         User user = new User();
         user.setId(1L);

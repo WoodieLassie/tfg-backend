@@ -10,10 +10,7 @@ import es.judith.dto.friend.FriendDTO;
 import es.judith.dto.friend.FriendInputDTO;
 import es.judith.dto.swagger.FriendSwaggerDTO;
 import es.judith.dto.user.UserProfileDTO;
-import es.judith.exceptions.AlreadyExistsException;
-import es.judith.exceptions.BadInputException;
-import es.judith.exceptions.ForbiddenException;
-import es.judith.exceptions.NotExistingIdException;
+import es.judith.exceptions.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -33,6 +30,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.Serial;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -147,6 +145,48 @@ public class FriendControllerImpl implements FriendController {
         ArrayList<Map.Entry<Long, UserProfileDTO>> currentReceivedRequestsToList = new ArrayList<>(currentReceivedRequests.entrySet());
         Page<Map.Entry<Long, UserProfileDTO>> pagedCurrentReceivedRequests = new PageImpl<>(currentReceivedRequestsToList.subList(start, end), pageable, currentReceivedRequestsToList.size());
         return ResponseEntity.status(HttpStatus.OK).body(pagedCurrentReceivedRequests);
+    }
+
+    @Override
+    @Operation(
+            method = "GET",
+            summary = "Get friendship status between two users")
+    @ApiResponse(
+            responseCode = "200",
+            description = "OK",
+            content = {
+                    @Content(mediaType = "application/json", schema = @Schema(implementation = FriendSwaggerDTO.class))
+            })
+    @ApiResponse(
+            responseCode = "401",
+            description = "Unauthorized",
+            content = {@Content(schema = @Schema(hidden = true))})
+    @ApiResponse(
+            responseCode = "403",
+            description = "Forbidden",
+            content = @Content(schema = @Schema(hidden = true)))
+    @SecurityRequirement(name = "Authorization")
+    @GetMapping("/status/{otherUserId}")
+    public ResponseEntity<HashMap<String, String>> checkStatus(@PathVariable Long otherUserId) {
+        User currentUser = authBO.getCurrentUser();
+        LOG.debug("FriendControllerImpl: Checking status between user with id {} and user with id {}", currentUser.getId(), otherUserId);
+        HashMap<String, String> response = new HashMap<>();
+        if (!userBO.exists(otherUserId)) {
+            throw new NotFoundException("User with id " + otherUserId + " does not exist");
+        }
+        if (!friendBO.checkIfRelated(currentUser.getId(), otherUserId)) {
+            response.put("friendshipStatus", "none");
+        }
+        else if (friendBO.checkIfFriend(currentUser.getId(), otherUserId)) {
+            response.put("friendshipStatus", "friend");
+        }
+        else if (friendBO.checkIfRequestReceiver(currentUser.getId(), otherUserId)) {
+            response.put("friendshipStatus", "receiver");
+        }
+        else {
+            response.put("friendshipStatus", "sender");
+        }
+        return ResponseEntity.ok(response);
     }
 
     @Override
