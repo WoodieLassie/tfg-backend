@@ -169,6 +169,7 @@ public class FriendControllerImpl implements FriendController {
     @GetMapping("/status/{otherUserId}")
     public ResponseEntity<HashMap<String, String>> checkStatus(@PathVariable Long otherUserId) {
         User currentUser = authBO.getCurrentUser();
+        Friend friendship;
         LOG.debug("FriendControllerImpl: Checking status between user with id {} and user with id {}", currentUser.getId(), otherUserId);
         HashMap<String, String> response = new HashMap<>();
         if (!userBO.exists(otherUserId)) {
@@ -176,15 +177,23 @@ public class FriendControllerImpl implements FriendController {
         }
         if (!friendBO.checkIfRelated(currentUser.getId(), otherUserId)) {
             response.put("friendshipStatus", "none");
+            response.put("friendshipId", null);
+            return ResponseEntity.ok(response);
         }
         else if (friendBO.checkIfFriend(currentUser.getId(), otherUserId)) {
+            friendship = friendBO.findByUserIds(currentUser.getId(), otherUserId);
             response.put("friendshipStatus", "friend");
+            response.put("friendshipId", String.valueOf(friendship.getId()));
         }
         else if (friendBO.checkIfRequestReceiver(currentUser.getId(), otherUserId)) {
+            friendship = friendBO.findByUserIds(otherUserId, currentUser.getId());
             response.put("friendshipStatus", "receiver");
+            response.put("friendshipId", String.valueOf(friendship.getId()));
         }
         else {
+            friendship = friendBO.findByUserIds(currentUser.getId(), otherUserId);
             response.put("friendshipStatus", "sender");
+            response.put("friendshipId", String.valueOf(friendship.getId()));
         }
         return ResponseEntity.ok(response);
     }

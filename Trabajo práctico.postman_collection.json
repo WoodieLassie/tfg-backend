@@ -1266,6 +1266,17 @@
           "response": []
         },
         {
+          "name": "Get favourite by show id and user id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Save favourite",
           "request": {
             "auth": {
@@ -1620,6 +1631,17 @@
                 "friends",
                 "requested"
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get friendship status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
             }
           },
           "response": []

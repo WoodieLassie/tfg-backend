@@ -112,6 +112,7 @@ class UserControllerImplTest {
         userDTO.setEmail("email@gmail.com");
         userDTO.setUsername("username");
         userDTO.setPassword("12345678");
+        userDTO.setBiography("");
         User user = userDTO.obtainDomainObject();
         user.setRole(Role.USER);
         given(userBO.checkForIllegalStrings(anyString(), anyString())).willReturn(false);

@@ -12,5 +12,6 @@ public interface FriendBO extends GenericBO<Friend, Long> {
     boolean checkIfRelated(Long userId, Long friendId);
     boolean checkIfFriend(Long userId, Long friendId);
     boolean checkIfRequestReceiver(Long userId, Long friendId);
+    Friend findByUserIds(Long userId, Long friendId);
     Map<Long, UserProfileDTO> convertToDTO(Map<Long, Long> friendRequests);
 }

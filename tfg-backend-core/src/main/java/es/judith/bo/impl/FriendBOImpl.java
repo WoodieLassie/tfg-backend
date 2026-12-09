@@ -102,6 +102,12 @@ public class FriendBOImpl extends GenericBOImpl<Friend, Long, FriendRepository> 
         }
         return Objects.equals(friendship.getUserReceiver().getId(), userId);
     }
+    @Transactional(readOnly = true)
+    @Override
+    public Friend findByUserIds(Long userId, Long friendId) {
+        LOG.debug("FriendBOImpl: findById");
+        return repository.getBySenderAndReceiverId(userId, friendId);
+    }
 
     @Override
     public Map<Long, UserProfileDTO> convertToDTO(Map<Long, Long> friendRequests) {
