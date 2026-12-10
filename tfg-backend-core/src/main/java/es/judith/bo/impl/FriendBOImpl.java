@@ -30,7 +30,7 @@ public class FriendBOImpl extends GenericBOImpl<Friend, Long, FriendRepository> 
 
     @Transactional(readOnly = true)
     @Override
-    public Map<Long, UserProfileDTO> getAllFriends(Long userId) {
+    public ArrayList<Map<String, String>> getAllFriends(Long userId) {
         LOG.debug("FriendBOImpl: getAllFriends");
         List<Friend> friends = this.repository.getAllFriends(userId);
         Map<Long, Long> friendIds = new HashMap<>();
@@ -47,7 +47,7 @@ public class FriendBOImpl extends GenericBOImpl<Friend, Long, FriendRepository> 
 
     @Transactional(readOnly = true)
     @Override
-    public Map<Long, UserProfileDTO> getAllSentRequests(Long userId) {
+    public ArrayList<Map<String, String>> getAllSentRequests(Long userId) {
         LOG.debug("FriendBOImpl: getAllSentRequests");
         List<Friend> sentRequests = this.repository.getAllSentRequests(userId);
         Map<Long, Long> requestSentToIds = new HashMap<>();
@@ -59,7 +59,7 @@ public class FriendBOImpl extends GenericBOImpl<Friend, Long, FriendRepository> 
 
     @Transactional(readOnly = true)
     @Override
-    public Map<Long, UserProfileDTO> getAllReceivedRequests(Long userId) {
+    public ArrayList<Map<String, String>> getAllReceivedRequests(Long userId) {
         LOG.debug("FriendBOImpl: getAllReceivedRequests");
         List<Friend> receivedRequests = this.repository.getAllReceivedRequests(userId);
         Map<Long, Long> requestedByIds = new HashMap<>();
@@ -110,15 +110,21 @@ public class FriendBOImpl extends GenericBOImpl<Friend, Long, FriendRepository> 
     }
 
     @Override
-    public Map<Long, UserProfileDTO> convertToDTO(Map<Long, Long> friendRequests) {
+    public ArrayList<Map<String, String>> convertToDTO(Map<Long, Long> friendRequests) {
         LOG.debug("FriendBOImpl: convertToDTO");
         Map<Long, UserProfileDTO> friendRequestsWithUserInfo = new HashMap<>();
+        ArrayList<Map<String, String>> test = new ArrayList<>();
         for(Map.Entry<Long, Long> friendRequest : friendRequests.entrySet()){
+            Map<String, String> test2 = new HashMap<>();
             UserProfileDTO userDTO = new UserProfileDTO();
             User user = userBO.findOne(friendRequest.getValue());
             userDTO.loadFromDomain(user);
-            friendRequestsWithUserInfo.put(friendRequest.getKey(), userDTO);
+//            friendRequestsWithUserInfo.put(friendRequest.getKey(), userDTO);
+            test2.put("friendshipId", String.valueOf(friendRequest.getKey()));
+            test2.put("username", userDTO.getUsername());
+            test2.put("userId", String.valueOf(userDTO.getId()));
+            test.add(test2);
         }
-        return friendRequestsWithUserInfo;
+        return test;
     }
 }

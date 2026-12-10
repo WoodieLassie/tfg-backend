@@ -68,16 +68,15 @@ public class FriendControllerImpl implements FriendController {
             content = @Content(schema = @Schema(hidden = true)))
     @SecurityRequirement(name = "Authorization")
     @GetMapping
-    public ResponseEntity<Page<Map.Entry<Long, UserProfileDTO>>> findAllFriends(@Parameter @RequestParam(defaultValue = "0") Integer page,
+    public ResponseEntity<Page<Map<String, String>>> findAllFriends(@Parameter @RequestParam(defaultValue = "0") Integer page,
                                                                                 @Parameter @RequestParam(defaultValue = "20") Integer size,
                                                                                 @PageableDefault(size = 20) Pageable pageable) {
         LOG.debug("FriendControllerImpl: Finding all friendships");
         Long currentUserId = authBO.getCurrentUser().getId();
-        Map<Long, UserProfileDTO> currentUserFriends = friendBO.getAllFriends(currentUserId);
+        ArrayList<Map<String, String>> currentUserFriends = friendBO.getAllFriends(currentUserId);
         int start = (int)pageable.getOffset();
         int end = Math.min((start + pageable.getPageSize()), currentUserFriends.size());
-        ArrayList<Map.Entry<Long, UserProfileDTO>> currentUserFriendsToList = new ArrayList<>(currentUserFriends.entrySet());
-        Page<Map.Entry<Long, UserProfileDTO>> pagedCurrentUserFriends = new PageImpl<>(currentUserFriendsToList.subList(start, end), pageable, currentUserFriendsToList.size());
+        Page<Map<String, String>> pagedCurrentUserFriends = new PageImpl<>(currentUserFriends.subList(start, end), pageable, currentUserFriends.size());
         return ResponseEntity.status(HttpStatus.OK).body(pagedCurrentUserFriends);
     }
 
@@ -101,16 +100,15 @@ public class FriendControllerImpl implements FriendController {
             content = @Content(schema = @Schema(hidden = true)))
     @SecurityRequirement(name = "Authorization")
     @GetMapping("/requests")
-    public ResponseEntity<Page<Map.Entry<Long, UserProfileDTO>>> findAllSentRequests(@Parameter @RequestParam(defaultValue = "0") Integer page,
+    public ResponseEntity<Page<Map<String, String>>> findAllSentRequests(@Parameter @RequestParam(defaultValue = "0") Integer page,
                                                                          @Parameter @RequestParam(defaultValue = "20") Integer size,
                                                                          @PageableDefault(size = 20) Pageable pageable) {
         LOG.debug("FriendControllerImpl: Finding all sent requests");
         Long currentUserId = authBO.getCurrentUser().getId();
-        Map<Long, UserProfileDTO> currentSentRequests = friendBO.getAllSentRequests(currentUserId);
+        ArrayList<Map<String, String>> currentSentRequests = friendBO.getAllSentRequests(currentUserId);
         int start = (int)pageable.getOffset();
         int end = Math.min((start + pageable.getPageSize()), currentSentRequests.size());
-        ArrayList<Map.Entry<Long, UserProfileDTO>> currentSentRequestsToList = new ArrayList<>(currentSentRequests.entrySet());
-        Page<Map.Entry<Long, UserProfileDTO>> pagedCurrentSentRequests = new PageImpl<>(currentSentRequestsToList.subList(start, end), pageable, currentSentRequestsToList.size());
+        Page<Map<String, String>> pagedCurrentSentRequests = new PageImpl<>(currentSentRequests.subList(start, end), pageable, currentSentRequests.size());
         return ResponseEntity.status(HttpStatus.OK).body(pagedCurrentSentRequests);
     }
 
@@ -134,16 +132,15 @@ public class FriendControllerImpl implements FriendController {
             content = @Content(schema = @Schema(hidden = true)))
     @SecurityRequirement(name = "Authorization")
     @GetMapping("/requested")
-    public ResponseEntity<Page<Map.Entry<Long, UserProfileDTO>>> findAllReceivedRequests(@Parameter @RequestParam(defaultValue = "0") Integer page,
+    public ResponseEntity<Page<Map<String, String>>> findAllReceivedRequests(@Parameter @RequestParam(defaultValue = "0") Integer page,
                                                                                          @Parameter @RequestParam(defaultValue = "20") Integer size,
                                                                                          @PageableDefault(size = 20) Pageable pageable) {
         LOG.debug("FriendControllerImpl: Finding all received requests");
         Long currentUserId = authBO.getCurrentUser().getId();
-        Map<Long, UserProfileDTO> currentReceivedRequests = friendBO.getAllReceivedRequests(currentUserId);
+        ArrayList<Map<String, String>> currentReceivedRequests = friendBO.getAllReceivedRequests(currentUserId);
         int start = (int)pageable.getOffset();
         int end = Math.min((start + pageable.getPageSize()), currentReceivedRequests.size());
-        ArrayList<Map.Entry<Long, UserProfileDTO>> currentReceivedRequestsToList = new ArrayList<>(currentReceivedRequests.entrySet());
-        Page<Map.Entry<Long, UserProfileDTO>> pagedCurrentReceivedRequests = new PageImpl<>(currentReceivedRequestsToList.subList(start, end), pageable, currentReceivedRequestsToList.size());
+        Page<Map<String, String>> pagedCurrentReceivedRequests = new PageImpl<>(currentReceivedRequests.subList(start, end), pageable, currentReceivedRequests.size());
         return ResponseEntity.status(HttpStatus.OK).body(pagedCurrentReceivedRequests);
     }
 
