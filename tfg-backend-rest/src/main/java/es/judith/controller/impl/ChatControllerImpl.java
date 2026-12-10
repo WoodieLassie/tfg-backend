@@ -93,6 +93,7 @@ public class ChatControllerImpl implements ChatController {
     }
 
     @Override
+    @SecurityRequirement(name = "Authorization")
     @MessageMapping("/chat")
     public void processMessage(@Payload ChatMessageInputDTO chatMessageDTO, Principal principal) {
         if (principal == null) {
