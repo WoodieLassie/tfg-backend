@@ -13,7 +13,7 @@ public interface ChatRoomRepository extends GenericRepository<ChatRoom, Long>, J
             nativeQuery = true)
     Optional<ChatRoom> findBySenderIdAndReceiverId(@Param("senderId") Long senderId, @Param("receiverId") Long receiverId);
     @Query(
-            value = "SELECT c.* from chat_rooms c WHERE c.chatRoomReference = :chatRoomReference",
+            value = "SELECT c.* from chat_rooms c WHERE c.chat_room_reference = :chatRoomReference",
             nativeQuery = true)
     Optional<ChatRoom> findByChatRoomReference(@Param("chatRoomReference") String chatRoomReference);
 }

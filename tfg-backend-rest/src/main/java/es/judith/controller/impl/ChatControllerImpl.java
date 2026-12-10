@@ -1,5 +1,6 @@
 package es.judith.controller.impl;
 
+import es.judith.bo.AuthBO;
 import es.judith.bo.ChatMessageBO;
 import es.judith.bo.UserBO;
 import es.judith.controller.ChatController;
@@ -26,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,11 +46,13 @@ public class ChatControllerImpl implements ChatController {
     private static final Logger LOG = LoggerFactory.getLogger(ChatControllerImpl.class);
     private final transient UserBO userBO;
     private final transient ChatMessageBO chatMessageBO;
+    private final transient AuthBO authBO;
     private final transient SimpMessagingTemplate messagingTemplate;
 
-    public ChatControllerImpl(UserBO userBO, ChatMessageBO chatMessageBO, SimpMessagingTemplate messagingTemplate) {
+    public ChatControllerImpl(UserBO userBO, ChatMessageBO chatMessageBO, AuthBO authBO, SimpMessagingTemplate messagingTemplate) {
         this.userBO = userBO;
         this.chatMessageBO = chatMessageBO;
+        this.authBO = authBO;
         this.messagingTemplate = messagingTemplate;
     }
 
@@ -88,14 +92,15 @@ public class ChatControllerImpl implements ChatController {
 
     @Override
     @MessageMapping("/chat")
-    public void processMessage(ChatMessageInputDTO chatMessageDTO) {
+    public void processMessage(@Payload ChatMessageInputDTO chatMessageDTO) {
+        User user = authBO.getCurrentUser();
         if (!chatMessageDTO.allFieldsArePresent()) {
             throw new BadInputException("All fields must be present in request body");
         }
         if (chatMessageBO.checkForIllegalStrings(chatMessageDTO.getContent(), 255)) {
             throw new BadInputException("Message content cannot be greater than 255 characters");
         }
-        User userSender = userBO.findOne(chatMessageDTO.getUserSenderId());
+        User userSender = userBO.findOne(user.getId());
         User userReceiver = userBO.findOne(chatMessageDTO.getUserReceiverId());
         if (userSender == null || userReceiver == null) {
             throw new NotExistingIdException(

@@ -55,6 +55,7 @@ public class ChatRoomBOImpl extends GenericBOImpl<ChatRoom, Long, ChatRoomReposi
                 .userReceiver(userReceiver)
                 .build();
 
+        chatRoomReference = String.format("%s_%s", userReceiver.getId(), userSender.getId());
         ChatRoom receiverSender = ChatRoom.builder()
                 .chatRoomReference(chatRoomReference)
                 .userSender(userReceiver)
