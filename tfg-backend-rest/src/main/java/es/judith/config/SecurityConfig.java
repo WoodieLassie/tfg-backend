@@ -41,6 +41,7 @@ public class SecurityConfig {
             authz ->
             authz
                 .requestMatchers("error").permitAll()
+                    .requestMatchers("/ws").hasAnyAuthority("USER", "ADMIN")
                 .requestMatchers("/api/users/login", "/api/users/register").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/users/image/**").permitAll()
                 .requestMatchers(

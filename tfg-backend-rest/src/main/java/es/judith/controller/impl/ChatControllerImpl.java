@@ -10,6 +10,7 @@ import es.judith.domain.user.User;
 import es.judith.dto.chat.ChatMessageDTO;
 import es.judith.dto.chat.ChatMessageInputDTO;
 import es.judith.exceptions.BadInputException;
+import es.judith.exceptions.ForbiddenException;
 import es.judith.exceptions.NotExistingIdException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -32,6 +33,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.Serial;
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -92,15 +94,18 @@ public class ChatControllerImpl implements ChatController {
 
     @Override
     @MessageMapping("/chat")
-    public void processMessage(@Payload ChatMessageInputDTO chatMessageDTO) {
-        User user = authBO.getCurrentUser();
+    public void processMessage(@Payload ChatMessageInputDTO chatMessageDTO, Principal principal) {
+        if (principal == null) {
+            throw new ForbiddenException("Sesión STOMP sin usuario autenticado");
+        }
+        String username = principal.getName();
         if (!chatMessageDTO.allFieldsArePresent()) {
             throw new BadInputException("All fields must be present in request body");
         }
         if (chatMessageBO.checkForIllegalStrings(chatMessageDTO.getContent(), 255)) {
             throw new BadInputException("Message content cannot be greater than 255 characters");
         }
-        User userSender = userBO.findOne(user.getId());
+        User userSender = userBO.findByEmail(username);
         User userReceiver = userBO.findOne(chatMessageDTO.getUserReceiverId());
         if (userSender == null || userReceiver == null) {
             throw new NotExistingIdException(
