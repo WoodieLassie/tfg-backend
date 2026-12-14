@@ -47,6 +47,18 @@ public class RecommendationBOImpl extends GenericBOImpl<Recommendation, Long, Re
 
     @Override
     @Transactional(readOnly = true)
+    public ArrayList<Map<String, String>> getAllSentRecommendationsByShowId(Long userId, Long showId) {
+        LOG.debug("RecommendationBOImpl: getAllSentRecomendationsByShowId");
+        List<Recommendation> sentRecommendations = this.repository.getAllSentRecommendationsByShowId(userId, showId);
+        Map<Long, Long> recommendationSentToIds = new HashMap<>();
+        for (Recommendation sentRecommendation : sentRecommendations) {
+            recommendationSentToIds.put(sentRecommendation.getShow().getId(), sentRecommendation.getUserReceiver().getId());
+        }
+        return convertToDTO(recommendationSentToIds);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public ArrayList<Map<String, String>> getAllReceivedRecommendations(Long userId) {
         LOG.debug("RecommendationBOImpl: getAllReceivedRecomendations");
         List<Recommendation> receivedRecommendations = this.repository.getAllReceivedRecommendations(userId);
@@ -81,6 +93,7 @@ public class RecommendationBOImpl extends GenericBOImpl<Recommendation, Long, Re
             userAndShowInformation.put("showId", String.valueOf(showDTO.getId()));
             userAndShowInformation.put("showName", showDTO.getName());
             userAndShowInformation.put("showImageUrl", showDTO.getImageUrl());
+            userAndShowInformation.put("userImageUrl", userDTO.getImageUrl());
             allRecommendationInfo.add(userAndShowInformation);
         }
         return allRecommendationInfo;

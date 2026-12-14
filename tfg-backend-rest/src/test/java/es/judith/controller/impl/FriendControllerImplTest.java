@@ -27,6 +27,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -74,7 +75,7 @@ public class FriendControllerImplTest {
     void findAllFriendsOk() throws Exception {
         User user = new User();
         user.setId(1L);
-        Map<Long, UserProfileDTO> userFriendList = new HashMap<>();
+        ArrayList<Map<String, String>> userFriendList = new ArrayList<>();
         given(authBO.getCurrentUser()).willReturn(user);
         given(friendBO.getAllFriends(user.getId())).willReturn(userFriendList);
         mockMvc.perform(get("/api/friends"))
@@ -86,7 +87,7 @@ public class FriendControllerImplTest {
     void findAllFriendsForbidden() throws Exception {
         User user = new User();
         user.setId(1L);
-        Map<Long, UserProfileDTO> userFriendList = new HashMap<>();
+        ArrayList<Map<String, String>> userFriendList = new ArrayList<>();
         given(authBO.getCurrentUser()).willReturn(user);
         given(friendBO.getAllFriends(user.getId())).willReturn(userFriendList);
         mockMvc.perform(get("/api/friends"))
@@ -98,7 +99,7 @@ public class FriendControllerImplTest {
     void findAllSentRequestsOk() throws Exception {
         User user = new User();
         user.setId(1L);
-        Map<Long, UserProfileDTO> userFriendList = new HashMap<>();
+        ArrayList<Map<String, String>> userFriendList = new ArrayList<>();
         given(authBO.getCurrentUser()).willReturn(user);
         given(friendBO.getAllSentRequests(user.getId())).willReturn(userFriendList);
         mockMvc.perform(get("/api/friends/requests"))
@@ -110,7 +111,7 @@ public class FriendControllerImplTest {
     void findAllSentRequestsForbidden() throws Exception {
         User user = new User();
         user.setId(1L);
-        Map<Long, UserProfileDTO> userFriendList = new HashMap<>();
+        ArrayList<Map<String, String>> userFriendList = new ArrayList<>();
         given(authBO.getCurrentUser()).willReturn(user);
         given(friendBO.getAllSentRequests(user.getId())).willReturn(userFriendList);
         mockMvc.perform(get("/api/friends/requests"))
@@ -122,7 +123,7 @@ public class FriendControllerImplTest {
     void findAllReceivedRequestsOk() throws Exception {
         User user = new User();
         user.setId(1L);
-        Map<Long, UserProfileDTO> userFriendList = new HashMap<>();
+        ArrayList<Map<String, String>> userFriendList = new ArrayList<>();
         given(authBO.getCurrentUser()).willReturn(user);
         given(friendBO.getAllReceivedRequests(user.getId())).willReturn(userFriendList);
         mockMvc.perform(get("/api/friends/requested"))
@@ -134,7 +135,7 @@ public class FriendControllerImplTest {
     void findAllReceivedRequestsForbidden() throws Exception {
         User user = new User();
         user.setId(1L);
-        Map<Long, UserProfileDTO> userFriendList = new HashMap<>();
+        ArrayList<Map<String, String>> userFriendList = new ArrayList<>();
         given(authBO.getCurrentUser()).willReturn(user);
         given(friendBO.getAllReceivedRequests(user.getId())).willReturn(userFriendList);
         mockMvc.perform(get("/api/friends/requested"))

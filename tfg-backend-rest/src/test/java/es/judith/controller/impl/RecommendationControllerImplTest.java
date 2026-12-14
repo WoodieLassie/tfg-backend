@@ -25,7 +25,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 
 import static org.mockito.BDDMockito.given;
@@ -76,7 +75,7 @@ class RecommendationControllerImplTest {
     void findAllSentRecommendationsOk() throws Exception {
         User user = new User();
         user.setId(1L);
-        Map<Long, ArrayList> recommendationList = new HashMap<>();
+        ArrayList<Map<String, String>> recommendationList = new ArrayList<>();
         given(authBO.getCurrentUser()).willReturn(user);
         given(recommendationBO.getAllSentRecommendations(user.getId())).willReturn(recommendationList);
         mockMvc.perform(get("/api/recommendations/sent"))
@@ -88,7 +87,7 @@ class RecommendationControllerImplTest {
     void findAllSentRecommendationsForbidden() throws Exception {
         User user = new User();
         user.setId(1L);
-        Map<Long, ArrayList> recommendationList = new HashMap<>();
+        ArrayList<Map<String, String>> recommendationList = new ArrayList<>();
         given(authBO.getCurrentUser()).willReturn(user);
         given(recommendationBO.getAllSentRecommendations(user.getId())).willReturn(recommendationList);
         mockMvc.perform(get("/api/recommendations/sent"))
@@ -97,10 +96,38 @@ class RecommendationControllerImplTest {
     }
     @Test
     @WithMockUser(authorities = "USER")
+    void findAllSentRecommendationsByShowIdOk() throws Exception {
+        User user = new User();
+        user.setId(1L);
+        Show show = new Show();
+        show.setId(1L);
+        ArrayList<Map<String, String>> recommendationList = new ArrayList<>();
+        given(authBO.getCurrentUser()).willReturn(user);
+        given(recommendationBO.getAllSentRecommendationsByShowId(user.getId(), show.getId())).willReturn(recommendationList);
+        mockMvc.perform(get("/api/recommendations/sent/{showId}", show.getId()))
+                .andExpect(status().isOk())
+                .andDo(print());
+    }
+    @Test
+    @WithAnonymousUser
+    void findAllSentRecommendationsByShowIdForbidden() throws Exception {
+        User user = new User();
+        user.setId(1L);
+        Show show = new Show();
+        show.setId(1L);
+        ArrayList<Map<String, String>> recommendationList = new ArrayList<>();
+        given(authBO.getCurrentUser()).willReturn(user);
+        given(recommendationBO.getAllSentRecommendationsByShowId(user.getId(), show.getId())).willReturn(recommendationList);
+        mockMvc.perform(get("/api/recommendations/sent/{showId}", show.getId()))
+                .andExpect(status().isForbidden())
+                .andDo(print());
+    }
+    @Test
+    @WithMockUser(authorities = "USER")
     void findAllReceivedRecommendationsOk() throws Exception {
         User user = new User();
         user.setId(1L);
-        Map<Long, ArrayList> recommendationList = new HashMap<>();
+        ArrayList<Map<String, String>> recommendationList = new ArrayList<>();
         given(authBO.getCurrentUser()).willReturn(user);
         given(recommendationBO.getAllReceivedRecommendations(user.getId())).willReturn(recommendationList);
         mockMvc.perform(get("/api/recommendations/received"))
@@ -112,7 +139,7 @@ class RecommendationControllerImplTest {
     void findAllReceivedRecommendationsForbidden() throws Exception {
         User user = new User();
         user.setId(1L);
-        Map<Long, ArrayList> recommendationList = new HashMap<>();
+        ArrayList<Map<String, String>> recommendationList = new ArrayList<>();
         given(authBO.getCurrentUser()).willReturn(user);
         given(recommendationBO.getAllReceivedRecommendations(user.getId())).willReturn(recommendationList);
         mockMvc.perform(get("/api/recommendations/received"))

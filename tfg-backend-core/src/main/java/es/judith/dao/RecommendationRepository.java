@@ -14,6 +14,11 @@ public interface RecommendationRepository extends GenericRepository<Recommendati
     List<Recommendation> getAllSentRecommendations(@Param("userId") Long userId);
     @Query(
             nativeQuery = true,
+            value = "SELECT r.* FROM recommendations r WHERE r.sender_id = :userId AND r.show_id = :showId"
+    )
+    List<Recommendation> getAllSentRecommendationsByShowId(@Param("userId") Long userId, @Param("showId") Long showId);
+    @Query(
+            nativeQuery = true,
             value = "SELECT r.* FROM recommendations r WHERE r.receiver_id = :userId"
     )
     List<Recommendation> getAllReceivedRecommendations(@Param("userId") Long userId);

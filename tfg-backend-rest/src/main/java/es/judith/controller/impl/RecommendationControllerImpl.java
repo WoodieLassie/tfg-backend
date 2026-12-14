@@ -85,6 +85,40 @@ public class RecommendationControllerImpl implements RecommendationController {
         return ResponseEntity.status(HttpStatus.OK).body(pagedSentRecommendations);
     }
 
+    @GetMapping("/sent/{showId}")
+    @Operation(
+            method = "GET",
+            summary = "Get all sent recommendations")
+    @ApiResponse(
+            responseCode = "200",
+            description = "OK",
+            content = {
+                    @Content(mediaType = "application/json", schema = @Schema(implementation = RecommendationSwaggerDTO.class))
+            })
+    @ApiResponse(
+            responseCode = "401",
+            description = "Unauthorized",
+            content = {@Content(schema = @Schema(hidden = true))})
+    @ApiResponse(
+            responseCode = "403",
+            description = "Forbidden",
+            content = @Content(schema = @Schema(hidden = true)))
+    @SecurityRequirement(name = "Authorization")
+    @Override
+    public ResponseEntity<Page<Map<String, String>>> findAllSentRecommendationsByShowId(
+            @PathVariable Long showId,
+            @Parameter @RequestParam(defaultValue = "0") Integer page,
+            @Parameter @RequestParam(defaultValue = "20") Integer size,
+            @PageableDefault(size = 20) Pageable pageable) {
+        LOG.debug("RecommendationControllerImpl: Finding all sent recommendations by show id {}", showId);
+        User currentUser = authBO.getCurrentUser();
+        ArrayList<Map<String, String>> sentRecommendations = recommendationBO.getAllSentRecommendationsByShowId(currentUser.getId(), showId);
+        int start = (int)pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), sentRecommendations.size());
+        Page<Map<String, String>> pagedSentRecommendations = new PageImpl<>(sentRecommendations.subList(start, end), pageable, sentRecommendations.size());
+        return ResponseEntity.status(HttpStatus.OK).body(pagedSentRecommendations);
+    }
+
     @GetMapping("/received")
     @Operation(
             method = "GET",
