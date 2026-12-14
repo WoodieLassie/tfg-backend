@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.Serial;
+import java.lang.reflect.Array;
 import java.util.*;
 
 @Service
@@ -38,9 +39,12 @@ public class RecommendationBOImpl extends GenericBOImpl<Recommendation, Long, Re
     public ArrayList<Map<String, String>> getAllSentRecommendations(Long userId) {
         LOG.debug("RecommendationBOImpl: getAllSentRecomendations");
         List<Recommendation> sentRecommendations = this.repository.getAllSentRecommendations(userId);
-        Map<Long, Long> recommendationSentToIds = new HashMap<>();
+        Map<Long, ArrayList<Long>> recommendationSentToIds = new HashMap<>();
         for (Recommendation sentRecommendation : sentRecommendations) {
-            recommendationSentToIds.put(sentRecommendation.getShow().getId(), sentRecommendation.getUserReceiver().getId());
+            ArrayList<Long> recommendationShowAndUserIds = new ArrayList<>();
+            recommendationShowAndUserIds.add(sentRecommendation.getUserReceiver().getId());
+            recommendationShowAndUserIds.add(sentRecommendation.getShow().getId());
+            recommendationSentToIds.put(sentRecommendation.getId(), recommendationShowAndUserIds);
         }
         return convertToDTO(recommendationSentToIds);
     }
@@ -50,9 +54,12 @@ public class RecommendationBOImpl extends GenericBOImpl<Recommendation, Long, Re
     public ArrayList<Map<String, String>> getAllSentRecommendationsByShowId(Long userId, Long showId) {
         LOG.debug("RecommendationBOImpl: getAllSentRecomendationsByShowId");
         List<Recommendation> sentRecommendations = this.repository.getAllSentRecommendationsByShowId(userId, showId);
-        Map<Long, Long> recommendationSentToIds = new HashMap<>();
+        Map<Long, ArrayList<Long>> recommendationSentToIds = new HashMap<>();
         for (Recommendation sentRecommendation : sentRecommendations) {
-            recommendationSentToIds.put(sentRecommendation.getShow().getId(), sentRecommendation.getUserReceiver().getId());
+            ArrayList<Long> recommendationShowAndUserIds = new ArrayList<>();
+            recommendationShowAndUserIds.add(sentRecommendation.getUserReceiver().getId());
+            recommendationShowAndUserIds.add(sentRecommendation.getShow().getId());
+            recommendationSentToIds.put(sentRecommendation.getId(), recommendationShowAndUserIds);
         }
         return convertToDTO(recommendationSentToIds);
     }
@@ -62,9 +69,12 @@ public class RecommendationBOImpl extends GenericBOImpl<Recommendation, Long, Re
     public ArrayList<Map<String, String>> getAllReceivedRecommendations(Long userId) {
         LOG.debug("RecommendationBOImpl: getAllReceivedRecomendations");
         List<Recommendation> receivedRecommendations = this.repository.getAllReceivedRecommendations(userId);
-        Map<Long, Long> recommendationReceivedFromIds = new HashMap<>();
+        Map<Long, ArrayList<Long>> recommendationReceivedFromIds = new HashMap<>();
         for (Recommendation receivedRecommendation : receivedRecommendations) {
-            recommendationReceivedFromIds.put(receivedRecommendation.getShow().getId(), receivedRecommendation.getUserSender().getId());
+            ArrayList<Long> recommendationShowAndUserIds = new ArrayList<>();
+            recommendationShowAndUserIds.add(receivedRecommendation.getUserReceiver().getId());
+            recommendationShowAndUserIds.add(receivedRecommendation.getShow().getId());
+            recommendationReceivedFromIds.put(receivedRecommendation.getId(), recommendationShowAndUserIds);
         }
         return convertToDTO(recommendationReceivedFromIds);
     }
@@ -77,17 +87,18 @@ public class RecommendationBOImpl extends GenericBOImpl<Recommendation, Long, Re
     }
 
     @Override
-    public ArrayList<Map<String, String>> convertToDTO(Map<Long, Long> recommendations) {
+    public ArrayList<Map<String, String>> convertToDTO(Map<Long, ArrayList<Long>> recommendations) {
         LOG.debug("RecommendationBOImpl: convertToDTO");
         ArrayList<Map<String, String>> allRecommendationInfo = new ArrayList<>();
-        for(Map.Entry<Long, Long> recommendation : recommendations.entrySet()){
+        for(Map.Entry<Long, ArrayList<Long>> recommendation : recommendations.entrySet()){
             UserProfileDTO userDTO = new UserProfileDTO();
             ShowNoSeasonsDTO showDTO = new ShowNoSeasonsDTO();
             Map<String, String> userAndShowInformation = new HashMap<>();
-            User user = userBO.findOne(recommendation.getValue());
-            Show show = showBO.findOne(recommendation.getKey());
+            User user = userBO.findOne(recommendation.getValue().get(0));
+            Show show = showBO.findOne(recommendation.getValue().get(1));
             userDTO.loadFromDomain(user);
             showDTO.loadFromDomain(show);
+            userAndShowInformation.put("recommendationId", String.valueOf(recommendation.getKey()));
             userAndShowInformation.put("userId", String.valueOf(userDTO.getId()));
             userAndShowInformation.put("userName", userDTO.getUsername());
             userAndShowInformation.put("showId", String.valueOf(showDTO.getId()));
