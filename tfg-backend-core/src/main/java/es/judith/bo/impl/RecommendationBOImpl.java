@@ -42,12 +42,6 @@ public class RecommendationBOImpl extends GenericBOImpl<Recommendation, Long, Re
         for (Recommendation sentRecommendation : sentRecommendations) {
             recommendationSentToIds.put(sentRecommendation.getShow().getId(), sentRecommendation.getUserReceiver().getId());
         }
-        //        Map<Long, ArrayList> recommendationsWithAllInfo = new HashMap<>();
-//        int counter = 0;
-//        for (Recommendation sentRecommendation : sentRecommendations) {
-//            recommendationsWithAllInfo.put(sentRecommendation.getId(), (ArrayList) userAndShowInfo.get(counter));
-//            counter++;
-//        }
         return convertToDTO(recommendationSentToIds);
     }
 
@@ -60,12 +54,6 @@ public class RecommendationBOImpl extends GenericBOImpl<Recommendation, Long, Re
         for (Recommendation receivedRecommendation : receivedRecommendations) {
             recommendationReceivedFromIds.put(receivedRecommendation.getShow().getId(), receivedRecommendation.getUserSender().getId());
         }
-        //        Map<Long, ArrayList> recommendationsWithAllInfo = new HashMap<>();
-//        int counter = 0;
-//        for (Recommendation receivedRecommendation : receivedRecommendations) {
-//            recommendationsWithAllInfo.put(receivedRecommendation.getId(), (ArrayList) userAndShowInfo.get(counter));
-//            counter++;
-//        }
         return convertToDTO(recommendationReceivedFromIds);
     }
 
@@ -92,6 +80,7 @@ public class RecommendationBOImpl extends GenericBOImpl<Recommendation, Long, Re
             userAndShowInformation.put("userName", userDTO.getUsername());
             userAndShowInformation.put("showId", String.valueOf(showDTO.getId()));
             userAndShowInformation.put("showName", showDTO.getName());
+            userAndShowInformation.put("showImageUrl", showDTO.getImageUrl());
             allRecommendationInfo.add(userAndShowInformation);
         }
         return allRecommendationInfo;

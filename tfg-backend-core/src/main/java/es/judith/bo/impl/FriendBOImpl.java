@@ -121,6 +121,7 @@ public class FriendBOImpl extends GenericBOImpl<Friend, Long, FriendRepository> 
             friendRequestWithUserInfo.put("friendshipId", String.valueOf(friendRequest.getKey()));
             friendRequestWithUserInfo.put("username", userDTO.getUsername());
             friendRequestWithUserInfo.put("userId", String.valueOf(userDTO.getId()));
+            friendRequestWithUserInfo.put("imageUrl", userDTO.getImageUrl());
             friendRequestsWithUserInfo.add(friendRequestWithUserInfo);
         }
         return friendRequestsWithUserInfo;
