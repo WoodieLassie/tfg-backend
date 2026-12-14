@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.Map;
 
 public interface RecommendationController extends Serializable {
-    ResponseEntity<Page<Map.Entry<Long, ArrayList>>> findAllSentRecommendations(Integer page, Integer size, Pageable pageable);
-    ResponseEntity<Page<Map.Entry<Long, ArrayList>>> findAllReceivedRecommendations(Integer page, Integer size, Pageable pageable);
+    ResponseEntity<Page<Map<String, String>>> findAllSentRecommendations(Integer page, Integer size, Pageable pageable);
+    ResponseEntity<Page<Map<String, String>>> findAllReceivedRecommendations(Integer page, Integer size, Pageable pageable);
     ResponseEntity<Recommendation> sendRecommendation(RecommendationInputDTO recommendationDTO);
     ResponseEntity<Recommendation> delete(Long recommendationId);
 }

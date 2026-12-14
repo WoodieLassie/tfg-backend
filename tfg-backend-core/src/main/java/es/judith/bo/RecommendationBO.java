@@ -5,8 +5,8 @@ import es.judith.domain.Recommendation;
 import java.util.*;
 
 public interface RecommendationBO extends GenericBO<Recommendation, Long> {
-    Map<Long, ArrayList> getAllSentRecommendations(Long userId);
-    Map<Long, ArrayList> getAllReceivedRecommendations(Long userId);
+    ArrayList<Map<String, String>> getAllSentRecommendations(Long userId);
+    ArrayList<Map<String, String>> getAllReceivedRecommendations(Long userId);
     boolean checkIfRecommended(Long senderId, Long receiverId, Long showId);
-    ArrayList convertToDTO(Map<Long, Long> recommendations);
+    ArrayList<Map<String, String>> convertToDTO(Map<Long, Long> recommendations);
 }

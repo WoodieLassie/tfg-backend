@@ -73,16 +73,15 @@ public class RecommendationControllerImpl implements RecommendationController {
             content = @Content(schema = @Schema(hidden = true)))
     @SecurityRequirement(name = "Authorization")
     @Override
-    public ResponseEntity<Page<Map.Entry<Long, ArrayList>>> findAllSentRecommendations(@Parameter @RequestParam(defaultValue = "0") Integer page,
+    public ResponseEntity<Page<Map<String, String>>> findAllSentRecommendations(@Parameter @RequestParam(defaultValue = "0") Integer page,
                                                                            @Parameter @RequestParam(defaultValue = "20") Integer size,
                                                                            @PageableDefault(size = 20) Pageable pageable) {
         LOG.debug("RecommendationControllerImpl: Finding all sent recommendations");
         User currentUser = authBO.getCurrentUser();
-        Map<Long, ArrayList> sentRecommendations = recommendationBO.getAllSentRecommendations(currentUser.getId());
+        ArrayList<Map<String, String>> sentRecommendations = recommendationBO.getAllSentRecommendations(currentUser.getId());
         int start = (int)pageable.getOffset();
         int end = Math.min((start + pageable.getPageSize()), sentRecommendations.size());
-        ArrayList<Map.Entry<Long, ArrayList>> sentRecommendationsToList = new ArrayList<>(sentRecommendations.entrySet());
-        Page<Map.Entry<Long, ArrayList>> pagedSentRecommendations = new PageImpl<>(sentRecommendationsToList.subList(start, end), pageable, sentRecommendationsToList.size());
+        Page<Map<String, String>> pagedSentRecommendations = new PageImpl<>(sentRecommendations.subList(start, end), pageable, sentRecommendations.size());
         return ResponseEntity.status(HttpStatus.OK).body(pagedSentRecommendations);
     }
 
@@ -106,15 +105,14 @@ public class RecommendationControllerImpl implements RecommendationController {
             content = @Content(schema = @Schema(hidden = true)))
     @SecurityRequirement(name = "Authorization")
     @Override
-    public ResponseEntity<Page<Map.Entry<Long, ArrayList>>> findAllReceivedRecommendations(@Parameter @RequestParam(defaultValue = "0") Integer page,
+    public ResponseEntity<Page<Map<String, String>>> findAllReceivedRecommendations(@Parameter @RequestParam(defaultValue = "0") Integer page,
                                                                                @Parameter @RequestParam(defaultValue = "20") Integer size,
                                                                                @PageableDefault(size = 20) Pageable pageable) {
         LOG.debug("RecommendationControllerImpl: Finding all received recommendations");
         User currentUser = authBO.getCurrentUser();
-        Map<Long, ArrayList> receivedRecommendations = recommendationBO.getAllReceivedRecommendations(currentUser.getId());
+        ArrayList<Map<String, String>> receivedRecommendations = recommendationBO.getAllReceivedRecommendations(currentUser.getId());
         int pageEnd = Math.min((page + size), receivedRecommendations.size());
-        ArrayList<Map.Entry<Long, ArrayList>> receivedRecommendationsToList = new ArrayList<>(receivedRecommendations.entrySet());
-        Page<Map.Entry<Long, ArrayList>> pagedReceivedRecommendations = new PageImpl<>(receivedRecommendationsToList.subList(page, pageEnd), pageable, receivedRecommendationsToList.size());
+        Page<Map<String, String>> pagedReceivedRecommendations = new PageImpl<>(receivedRecommendations.subList(page, pageEnd), pageable, receivedRecommendations.size());
         return ResponseEntity.status(HttpStatus.OK).body(pagedReceivedRecommendations);
     }
     @PostMapping

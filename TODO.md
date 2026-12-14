@@ -7,3 +7,4 @@
 - Reviews 'Score % 0,5 = 0' (que el resto al dividir por 0,5 sea cero para comprobar que las reviews son 1 - 1,5 - 2 - 2,5... Y no valores decimales entre medio)
 - Habilitar CORS
 - Añadir imageURL a los datos sacados de los comentarios
+- Actualizar Swagger con cambios hechos para el frontend (mirar commits para hacerlo mas facil)

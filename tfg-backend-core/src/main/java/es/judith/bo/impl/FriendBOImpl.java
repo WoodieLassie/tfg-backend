@@ -112,19 +112,17 @@ public class FriendBOImpl extends GenericBOImpl<Friend, Long, FriendRepository> 
     @Override
     public ArrayList<Map<String, String>> convertToDTO(Map<Long, Long> friendRequests) {
         LOG.debug("FriendBOImpl: convertToDTO");
-        Map<Long, UserProfileDTO> friendRequestsWithUserInfo = new HashMap<>();
-        ArrayList<Map<String, String>> test = new ArrayList<>();
+        ArrayList<Map<String, String>> friendRequestsWithUserInfo = new ArrayList<>();
         for(Map.Entry<Long, Long> friendRequest : friendRequests.entrySet()){
-            Map<String, String> test2 = new HashMap<>();
+            Map<String, String> friendRequestWithUserInfo = new HashMap<>();
             UserProfileDTO userDTO = new UserProfileDTO();
             User user = userBO.findOne(friendRequest.getValue());
             userDTO.loadFromDomain(user);
-//            friendRequestsWithUserInfo.put(friendRequest.getKey(), userDTO);
-            test2.put("friendshipId", String.valueOf(friendRequest.getKey()));
-            test2.put("username", userDTO.getUsername());
-            test2.put("userId", String.valueOf(userDTO.getId()));
-            test.add(test2);
+            friendRequestWithUserInfo.put("friendshipId", String.valueOf(friendRequest.getKey()));
+            friendRequestWithUserInfo.put("username", userDTO.getUsername());
+            friendRequestWithUserInfo.put("userId", String.valueOf(userDTO.getId()));
+            friendRequestsWithUserInfo.add(friendRequestWithUserInfo);
         }
-        return test;
+        return friendRequestsWithUserInfo;
     }
 }
