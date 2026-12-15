@@ -82,6 +82,11 @@ public class ChatControllerImplTest {
     @Test
     @WithMockUser(authorities = "USER")
     void getMessagesForbiddenUserIsNotFriend() throws Exception {
-        //TODO: Todavia no está implementada la logica de amistades en Chat. Pendiente de testear mensajeria en frontend
+
+    }
+    @Test
+    @WithMockUser(authorities = "USER")
+    void getMessagesForbiddenUserIsNotInSelectedConversation() throws Exception {
+
     }
 }

@@ -1,7 +1,6 @@
 package es.judith.bo;
 
 import es.judith.domain.Friend;
-import es.judith.dto.user.UserProfileDTO;
 
 import java.util.ArrayList;
 import java.util.Map;

@@ -7,7 +7,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.Map;
 
 public interface RecommendationController extends Serializable {

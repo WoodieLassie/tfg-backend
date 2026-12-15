@@ -60,9 +60,6 @@ public class StompJwtInterceptor implements ChannelInterceptor {
                     );
 
             accessor.setUser(authentication);
-            System.out.println("STOMP command: " + accessor.getCommand());
-            System.out.println("Authorization: " +
-                    accessor.getFirstNativeHeader("Authorization"));
             return message;
         } catch (RuntimeException ex) {
             throw new ForbiddenException("Token inválido", ex);

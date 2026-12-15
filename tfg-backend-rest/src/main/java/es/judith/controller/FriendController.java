@@ -3,11 +3,9 @@ package es.judith.controller;
 import es.judith.domain.Friend;
 import es.judith.dto.friend.FriendDTO;
 import es.judith.dto.friend.FriendInputDTO;
-import es.judith.dto.user.UserProfileDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.io.Serializable;
 import java.util.HashMap;

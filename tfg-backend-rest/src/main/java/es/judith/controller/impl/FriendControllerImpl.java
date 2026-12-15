@@ -9,7 +9,6 @@ import es.judith.domain.user.User;
 import es.judith.dto.friend.FriendDTO;
 import es.judith.dto.friend.FriendInputDTO;
 import es.judith.dto.swagger.FriendSwaggerDTO;
-import es.judith.dto.user.UserProfileDTO;
 import es.judith.exceptions.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

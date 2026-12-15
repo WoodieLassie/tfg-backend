@@ -2,6 +2,7 @@ package es.judith.controller.impl;
 
 import es.judith.bo.AuthBO;
 import es.judith.bo.ChatMessageBO;
+import es.judith.bo.FriendBO;
 import es.judith.bo.UserBO;
 import es.judith.controller.ChatController;
 import es.judith.domain.chat.ChatMessage;
@@ -36,11 +37,11 @@ import java.io.Serial;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/messages")
 @Tag(name = "chats")
-//TODO: Autenticacion. currentUser, etc
 public class ChatControllerImpl implements ChatController {
 
     @Serial
@@ -48,14 +49,16 @@ public class ChatControllerImpl implements ChatController {
     private static final Logger LOG = LoggerFactory.getLogger(ChatControllerImpl.class);
     private final transient UserBO userBO;
     private final transient ChatMessageBO chatMessageBO;
-    private final transient AuthBO authBO;
     private final transient SimpMessagingTemplate messagingTemplate;
+    private final transient FriendBO friendBO;
+    private final transient AuthBO authBO;
 
-    public ChatControllerImpl(UserBO userBO, ChatMessageBO chatMessageBO, AuthBO authBO, SimpMessagingTemplate messagingTemplate) {
+    public ChatControllerImpl(UserBO userBO, ChatMessageBO chatMessageBO, SimpMessagingTemplate messagingTemplate, FriendBO friendBO, AuthBO authBO) {
         this.userBO = userBO;
         this.chatMessageBO = chatMessageBO;
-        this.authBO = authBO;
         this.messagingTemplate = messagingTemplate;
+        this.friendBO = friendBO;
+        this.authBO = authBO;
     }
 
     @Override
@@ -80,6 +83,13 @@ public class ChatControllerImpl implements ChatController {
             @Parameter @RequestParam(defaultValue = "0") Integer page,
             @Parameter @RequestParam(defaultValue = "20") Integer size,
             @PageableDefault(size = 20) Pageable pageable) {
+        User currentUser = authBO.getCurrentUser();
+        if (!Objects.equals(currentUser.getId(), senderId) && !Objects.equals(currentUser.getId(), receiverId)) {
+            throw new ForbiddenException("You are not inside this conversation");
+        }
+        if (!friendBO.checkIfFriend(senderId, receiverId)) {
+            throw new ForbiddenException("You are not friends with this user");
+        }
         LOG.debug("ChatControllerImpl: Fetching all messages");
         List<ChatMessage> chatMessages = chatMessageBO.findChatMessages(senderId, receiverId);
         List<ChatMessageDTO> convertedChatMessages = new ArrayList<>();
@@ -100,13 +110,16 @@ public class ChatControllerImpl implements ChatController {
             throw new ForbiddenException("Sesión STOMP sin usuario autenticado");
         }
         String username = principal.getName();
+        User userSender = userBO.findByEmail(username);
+        if (!friendBO.checkIfFriend(userSender.getId(), chatMessageDTO.getUserReceiverId())) {
+            throw new ForbiddenException("You cannot send messages to users not in your friend list");
+        }
         if (!chatMessageDTO.allFieldsArePresent()) {
             throw new BadInputException("All fields must be present in request body");
         }
         if (chatMessageBO.checkForIllegalStrings(chatMessageDTO.getContent(), 255)) {
             throw new BadInputException("Message content cannot be greater than 255 characters");
         }
-        User userSender = userBO.findByEmail(username);
         User userReceiver = userBO.findOne(chatMessageDTO.getUserReceiverId());
         if (userSender == null || userReceiver == null) {
             throw new NotExistingIdException(
@@ -116,7 +129,6 @@ public class ChatControllerImpl implements ChatController {
         ChatMessage chatMessageToSave = chatMessageDTO.obtainDomainObject();
         chatMessageToSave.setReceiverUser(userReceiver);
         chatMessageToSave.setSenderUser(userSender);
-        //TODO: Solo posible si el usuario es una amistad. Inyectar friendBO
         LOG.debug("ChatControllerImpl: Processing new message");
         chatMessageBO.saveMessage(chatMessageToSave);
         messagingTemplate.convertAndSendToUser(

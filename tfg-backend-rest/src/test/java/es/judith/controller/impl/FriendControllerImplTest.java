@@ -10,7 +10,6 @@ import es.judith.config.SecurityConfig;
 import es.judith.domain.Friend;
 import es.judith.domain.user.User;
 import es.judith.dto.friend.FriendInputDTO;
-import es.judith.dto.user.UserProfileDTO;
 import es.judith.security.CustomUserDetailsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +27,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 
 import static org.mockito.BDDMockito.given;
