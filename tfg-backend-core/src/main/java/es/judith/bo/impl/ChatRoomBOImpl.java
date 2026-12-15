@@ -48,14 +48,14 @@ public class ChatRoomBOImpl extends GenericBOImpl<ChatRoom, Long, ChatRoomReposi
     @Override
     public String createChatRoomReference(User userSender, User userReceiver) {
         LOG.debug("ChatRoomBOImpl: createChatRoomReference");
-        String chatRoomReference = String.format("%s_%s", userSender.getId(), userReceiver.getId());
+        String chatRoomReference = userSender.getId() + "/" + userReceiver.getId();
         ChatRoom senderReceiver = ChatRoom.builder()
                 .chatRoomReference(chatRoomReference)
                 .userSender(userSender)
                 .userReceiver(userReceiver)
                 .build();
 
-        chatRoomReference = String.format("%s_%s", userReceiver.getId(), userSender.getId());
+        chatRoomReference = userReceiver.getId() + "/" + userSender.getId();
         ChatRoom receiverSender = ChatRoom.builder()
                 .chatRoomReference(chatRoomReference)
                 .userSender(userReceiver)

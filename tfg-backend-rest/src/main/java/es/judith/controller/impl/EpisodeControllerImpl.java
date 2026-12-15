@@ -75,10 +75,7 @@ public class EpisodeControllerImpl implements EpisodeController {
           @Parameter @RequestParam(defaultValue = "20") Integer size,
           @PageableDefault(size = 20) Pageable pageable) {
     List<Episode> episodeList = bo.findAllByTitle(title);
-    List<EpisodeNoSeasonDTO> convertedEpisodeList = new ArrayList<>();
-    for (Episode episode : episodeList) {
-      convertedEpisodeList.add(bo.convertToDTO(episode));
-    }
+    List<EpisodeNoSeasonDTO> convertedEpisodeList = episodeList.stream().map(bo::convertToDTO).toList();
     int start = (int)pageable.getOffset();
     int end = Math.min((start + pageable.getPageSize()), convertedEpisodeList.size());
     Page<EpisodeNoSeasonDTO> pagedEpisodeList = new PageImpl<>(convertedEpisodeList.subList(start, end), pageable, convertedEpisodeList.size());

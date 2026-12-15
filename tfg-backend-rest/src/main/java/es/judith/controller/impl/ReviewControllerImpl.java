@@ -128,10 +128,7 @@ public class ReviewControllerImpl implements ReviewController {
     }
     LOG.debug("ReviewControllerImpl: Finding all reviews by user id {}", userId);
     List<Review> userReviews = bo.findAllByUserId(userId);
-    List<ReviewDTO> convertedUserReviews = new ArrayList<>();
-    for (Review userReview : userReviews) {
-      convertedUserReviews.add(bo.convertToDTO(userReview));
-    }
+    List<ReviewDTO> convertedUserReviews = userReviews.stream().map(bo::convertToDTO).toList();
     int start = (int)pageable.getOffset();
     int end = Math.min((start + pageable.getPageSize()), convertedUserReviews.size());
     Page<ReviewDTO> pagedConvertedUserReviews = new PageImpl<>(convertedUserReviews.subList(start, end), pageable, convertedUserReviews.size());

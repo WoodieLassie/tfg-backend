@@ -35,7 +35,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.Serial;
 import java.security.Principal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -92,10 +91,7 @@ public class ChatControllerImpl implements ChatController {
         }
         LOG.debug("ChatControllerImpl: Fetching all messages");
         List<ChatMessage> chatMessages = chatMessageBO.findChatMessages(senderId, receiverId);
-        List<ChatMessageDTO> convertedChatMessages = new ArrayList<>();
-        for (ChatMessage chatMessage : chatMessages) {
-            convertedChatMessages.add(chatMessageBO.convertToDTO(chatMessage));
-        }
+        List<ChatMessageDTO> convertedChatMessages = chatMessages.stream().map(chatMessageBO::convertToDTO).toList();
         int start = (int)pageable.getOffset();
         int end = Math.min((start + pageable.getPageSize()), convertedChatMessages.size());
         Page<ChatMessageDTO> pagedConvertedChatMessages = new PageImpl<>(convertedChatMessages.subList(start, end), pageable, convertedChatMessages.size());
@@ -121,7 +117,7 @@ public class ChatControllerImpl implements ChatController {
             throw new BadInputException("Message content cannot be greater than 255 characters");
         }
         User userReceiver = userBO.findOne(chatMessageDTO.getUserReceiverId());
-        if (userSender == null || userReceiver == null) {
+        if (userReceiver == null) {
             throw new NotExistingIdException(
                     "Invalid user IDs"
             );

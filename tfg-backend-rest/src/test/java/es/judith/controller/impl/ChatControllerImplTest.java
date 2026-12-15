@@ -1,11 +1,10 @@
 package es.judith.controller.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import es.judith.bo.ChatMessageBO;
-import es.judith.bo.JwtBO;
-import es.judith.bo.UserBO;
+import es.judith.bo.*;
 import es.judith.config.JwtFilter;
 import es.judith.config.SecurityConfig;
+import es.judith.domain.user.User;
 import es.judith.security.CustomUserDetailsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +53,10 @@ public class ChatControllerImplTest {
     private UserBO userBO;
     @MockitoBean
     private SimpMessagingTemplate messagingTemplate;
+    @MockitoBean
+    private FriendBO friendBO;
+    @MockitoBean
+    private AuthBO authBO;
 
     @TestConfiguration
     static class SecurityBeans {
@@ -66,6 +69,12 @@ public class ChatControllerImplTest {
     @Test
     @WithMockUser(authorities = "USER")
     void getMessagesOk() throws Exception {
+        User user1 = new User();
+        user1.setId(1L);
+        User user2 = new User();
+        user2.setId(2L);
+        given(authBO.getCurrentUser()).willReturn(user1);
+        given(friendBO.checkIfFriend(user1.getId(), user2.getId())).willReturn(true);
         given(chatMessageBO.findChatMessages(1L, 2L)).willReturn(List.of());
         mockMvc.perform(get("/api/messages/{senderId}/{receiverId}", 1L, 2L))
                 .andExpect(status().isOk())
@@ -74,6 +83,12 @@ public class ChatControllerImplTest {
     @Test
     @WithAnonymousUser
     void getMessagesForbiddenNotLoggedIn() throws Exception {
+        User user = new User();
+        user.setId(1L);
+        User user2 = new User();
+        user2.setId(2L);
+        given(authBO.getCurrentUser()).willReturn(user);
+        given(friendBO.checkIfFriend(user.getId(), user2.getId())).willReturn(true);
         given(chatMessageBO.findChatMessages(1L, 2L)).willReturn(List.of());
         mockMvc.perform(get("/api/messages/{senderId}/{receiverId}", 1L, 2L))
                 .andExpect(status().isForbidden())
@@ -82,11 +97,29 @@ public class ChatControllerImplTest {
     @Test
     @WithMockUser(authorities = "USER")
     void getMessagesForbiddenUserIsNotFriend() throws Exception {
-
+        User user1 = new User();
+        user1.setId(1L);
+        User user2 = new User();
+        user2.setId(2L);
+        given(authBO.getCurrentUser()).willReturn(user1);
+        given(friendBO.checkIfFriend(user1.getId(), user2.getId())).willReturn(false);
+        given(chatMessageBO.findChatMessages(1L, 2L)).willReturn(List.of());
+        mockMvc.perform(get("/api/messages/{senderId}/{receiverId}", 1L, 2L))
+                .andExpect(status().isForbidden())
+                .andDo(print());
     }
     @Test
     @WithMockUser(authorities = "USER")
     void getMessagesForbiddenUserIsNotInSelectedConversation() throws Exception {
-
+        User user1 = new User();
+        user1.setId(1L);
+        User user2 = new User();
+        user2.setId(2L);
+        given(authBO.getCurrentUser()).willReturn(user1);
+        given(friendBO.checkIfFriend(user1.getId(), user2.getId())).willReturn(true);
+        given(chatMessageBO.findChatMessages(1L, 2L)).willReturn(List.of());
+        mockMvc.perform(get("/api/messages/{senderId}/{receiverId}", 3L, 2L))
+                .andExpect(status().isForbidden())
+                .andDo(print());
     }
 }
