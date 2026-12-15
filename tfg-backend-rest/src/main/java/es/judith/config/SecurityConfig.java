@@ -40,7 +40,7 @@ public class SecurityConfig {
         .authorizeHttpRequests(
             authz ->
             authz
-                .requestMatchers("error").permitAll()
+                .requestMatchers("/error").permitAll()
                     .requestMatchers("/ws", "/api/chats/**", "/api/messages/**").hasAnyAuthority("USER", "ADMIN")
                 .requestMatchers("/api/users/login", "/api/users/register").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/users/image/**").permitAll()

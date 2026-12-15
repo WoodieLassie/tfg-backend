@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.Serial;
 import java.util.Date;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 @Transactional
@@ -66,5 +68,20 @@ public class ChatMessageBOImpl extends GenericBOImpl<ChatMessage, Long, ChatMess
         chatMessageDTO.setUserSender(userSenderProfileDTO);
         chatMessageDTO.setUserReceiver(userReceiverProfileDTO);
         return chatMessageDTO;
+    }
+    @Override
+    public boolean checkForIllegalStrings(String string, Integer maxLength) {
+        if (string == null) {
+            return true;
+        }
+        if (string.isEmpty()) {
+            return true;
+        }
+        Pattern regex = Pattern.compile("[^A-Za-z0-9 ñÑ¡!¿?,.()_-]");
+        Matcher matcher = regex.matcher(string);
+        if (matcher.find()) {
+            return true;
+        }
+        return string.length() > maxLength;
     }
 }
