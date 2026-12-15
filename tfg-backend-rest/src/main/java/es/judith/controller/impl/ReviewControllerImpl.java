@@ -165,6 +165,9 @@ public class ReviewControllerImpl implements ReviewController {
     if (reviewDTO.getRating() < 1 || reviewDTO.getRating() > 5) {
       throw new BadInputException("Rating value must not be greater than 5 or less than 1");
     }
+    if (reviewDTO.getRating() % 0.5 != 0) {
+      throw new BadInputException("Rating value must be a value dividable by 0,5");
+    }
     User user = authBO.getCurrentUser();
     Review existingUserReviewInShow =
         bo.checkIfUserReviewInShow(reviewDTO.getShowId(), user.getId());
