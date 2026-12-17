@@ -20,4 +20,5 @@ public class SeasonNoEpisodesDTO extends GenericDTO<Season> {
   @NotNull private Long id;
   @NotNull private Integer seasonNum;
   @NotNull private String description;
+  @NotNull private Long showId;
 }

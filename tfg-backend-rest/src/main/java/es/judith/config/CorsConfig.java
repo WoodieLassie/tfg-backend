@@ -48,7 +48,6 @@ public class CorsConfig {
     config.addAllowedMethod("DELETE");
     config.addAllowedMethod("PUT");
     config.addAllowedMethod("OPTIONS");
-    config.addAllowedMethod("PATCH");
     config.addAllowedOrigin("http://localhost:5173");
     config.setAllowCredentials(true);
     source.registerCorsConfiguration("/**", config); // Global for all paths

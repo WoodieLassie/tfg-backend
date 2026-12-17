@@ -36,6 +36,10 @@ public class EpisodeNoSeasonDTO extends GenericDTO<Episode> {
   @NotNull
   private String summary;
 
+  @Schema(description = "Episode season id")
+  @NotNull
+  private Long seasonId;
+
   @Schema(hidden = true)
   @JsonInclude(JsonInclude.Include.NON_NULL)
   @NotNull

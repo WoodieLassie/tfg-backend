@@ -69,6 +69,7 @@ public class SeasonControllerImpl implements SeasonController {
     }
     SeasonDTO convertedSeason = new SeasonDTO();
     convertedSeason.loadFromDomain(season);
+    convertedSeason.setShowId(season.getShow().getId());
     return ResponseEntity.ok(convertedSeason);
   }
 

@@ -106,6 +106,7 @@ public class EpisodeControllerImpl implements EpisodeController {
     }
     Episode episode = bo.findOneWithCharacters(id);
     EpisodeNoSeasonDTO convertedEpisode = bo.convertToDTO(episode);
+    convertedEpisode.setSeasonId(episode.getSeason().getId());
     return ResponseEntity.ok(convertedEpisode);
   }
 

@@ -29,6 +29,9 @@ public class SeasonDTO extends GenericDTO<Season> {
   @NotNull
   private String description;
 
+  @Schema(description = "Season show id")
+  @NotNull private Long showId;
+
   @Schema(description = "Season episodes")
   private List<EpisodeNoSeasonDTO> episodes;
 }
